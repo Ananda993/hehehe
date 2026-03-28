@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>I LOVE YOU - Animasi Spesial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Mencegah teks terpilih, biar estetik */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0f1e, #0a0a2a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', 'Segoe UI', 'Pacifico', cursive, sans-serif;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Canvas untuk efek partikel latar belakang */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Container utama untuk pesan cinta */
+        .love-container {
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            perspective: 1200px;
+            animation: fadeInScale 1.2s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+
+        /* Teks utama I LOVE YOU dengan efek 3D dan glow */
+        .love-text {
+            font-size: 5rem;
+            font-weight: 900;
+            font-family: 'Pacifico', 'Segoe UI', cursive;
+            background: linear-gradient(135deg, #ff4d6d, #ff006e, #fb6b6b, #ffb3c6);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 4s ease infinite, floatHeart 3s ease-in-out infinite, textGlow 2s alternate infinite;
+            text-shadow: 0 0 15px rgba(255, 0, 100, 0.5);
+            letter-spacing: 8px;
+            transform-style: preserve-3d;
+            transform: rotateX(8deg) rotateY(-5deg);
+            transition: all 0.3s;
+        }
+
+        /* Efek bayangan 3D tambahan */
+        .love-text::before {
+            content: "I LOVE YOU";
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: linear-gradient(135deg, #ff1a4f, #b0004a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            z-index: -1;
+            filter: blur(12px);
+            opacity: 0.7;
+            transform: translateZ(-20px);
+        }
+
+        /* Subtext romantis */
+        .sub-message {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #ffe6f0;
+            text-shadow: 0 0 10px #ff4d6d;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 2px;
+            backdrop-filter: blur(4px);
+            background: rgba(255, 255, 255, 0.1);
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 105, 180, 0.6);
+            animation: pulseRing 2.2s infinite;
+        }
+
+        /* Hati animasi di bawah */
+        .heart-bounce {
+            margin-top: 40px;
+            font-size: 3rem;
+            animation: bounceHeart 1s infinite alternate;
+            display: inline-block;
+            filter: drop-shadow(0 0 12px #ff3366);
+            cursor: pointer;
+        }
+
+        /* Tombol interaksi (opsional) */
+        .interact-btn {
+            margin-top: 35px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 65, 108, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+
+        .interact-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 28px rgba(255, 65, 108, 0.6);
+        }
+
+        .interact-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Animasi keyframes */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes floatHeart {
+            0% { transform: rotateX(8deg) rotateY(-5deg) translateY(0px); }
+            100% { transform: rotateX(8deg) rotateY(-5deg) translateY(-12px); }
+        }
+
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 5px #ff3366, 0 0 10px #ff3366; }
+            100% { text-shadow: 0 0 25px #ff6699, 0 0 35px #ff1493; }
+        }
+
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.7) rotateX(-20deg); }
+            100% { opacity: 1; transform: scale(1) rotateX(0deg); }
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.7); border-color: #ff4d6d; }
+            70% { box-shadow: 0 0 0 15px rgba(255, 77, 109, 0); border-color: #ffb3c6; }
+            100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); border-color: #ff4d6d; }
+        }
+
+        @keyframes bounceHeart {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.25); text-shadow: 0 0 20px #ff3366; }
+        }
+
+        /* Responsive */
+        @media (max-width: 680px) {
+            .love-text {
+                font-size: 2.8rem;
+                letter-spacing: 4px;
+            }
+            .sub-message {
+                font-size: 1rem;
+                padding: 8px 20px;
+            }
+            .heart-bounce {
+                font-size: 2.5rem;
+            }
+            .interact-btn {
+                font-size: 1rem;
+                padding: 8px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .love-text {
+                font-size: 2rem;
+                letter-spacing: 2px;
+            }
+        }
+
+        /* Efek kembang api kecil saat diklik */
+        .spark {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #ff99cc, #ff3366);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: sparkFade 0.8s ease-out forwards;
+        }
+
+        @keyframes sparkFade {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas untuk efek partikel latar belakang yang cantik -->
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="love-container">
+        <div class="love-text">I LOVE YOU</div>
+        <div class="sub-message" id="subMsg">💖 You mean everything to me 💖</div>
+        <div class="heart-bounce" id="floatingHeart">❤️</div>
+        <br>
+        <button class="interact-btn" id="magicBtn">✨ Klik untuk Kejutan ✨</button>
+    </div>
+
+    <script>
+        (function() {
+            // ======================== PARTICLE BACKGROUND SYSTEM ========================
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+            const PARTICLE_COUNT = 140;
+            
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            
+            class HeartParticle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.size = Math.random() * 3 + 1.5;
+                    this.speedX = (Math.random() - 0.5) * 0.5;
+                    this.speedY = (Math.random() - 0.5) * 0.3 + 0.2; // drift ke bawah sedikit
+                    this.opacity = Math.random() * 0.5 + 0.3;
+                    // warna gradasi pink ke merah
+                    this.color = `hsla(${Math.random() * 20 + 340}, 80%, 65%, ${this.opacity})`;
+                    this.shape = Math.random() > 0.7 ? 'heart' : 'circle'; // sebagian kecil berbentuk hati
+                }
+                
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    // wrap around
+                    if (this.x < 0) this.x = width;
+                    if (this.x > width) this.x = 0;
+                    if (this.y < 0) this.y = height;
+                    if (this.y > height) this.y = 0;
+                }
+                
+                draw(ctx) {
+                    ctx.save();
+                    if (this.shape === 'heart') {
+                        // Gambar hati kecil
+                        ctx.beginPath();
+                        const x = this.x, y = this.y, size = this.size * 1.6;
+                        ctx.moveTo(x, y + size * 0.25);
+                        ctx.bezierCurveTo(x, y - size * 0.6, x - size, y - size * 0.2, x, y + size * 0.8);
+                        ctx.bezierCurveTo(x + size, y - size * 0.2, x, y - size * 0.6, x, y + size * 0.25);
+                        ctx.fillStyle = this.color;
+                        ctx.fill();
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fillStyle = this.color;
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+            
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push(new HeartParticle());
+                }
+            }
+            
+            function animateParticles() {
+                if (!ctx) return;
+                ctx.clearRect(0, 0, width, height);
+                for (let p of particles) {
+                    p.update();
+                    p.draw(ctx);
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+            
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            
+            // ======================== INTERAKSI + SPARK EFFECT ========================
+            const magicBtn = document.getElementById('magicBtn');
+            const subMsg = document.getElementById('subMsg');
+            const floatingHeart = document.getElementById('floatingHeart');
+            const loveTextDiv = document.querySelector('.love-text');
+            
+            // Daftar pesan romantis yang bergantian
+            const romanticMessages = [
+                "💕 Kamu adalah bintang di hatiku 💕",
+                "🌹 My heart beats only for you 🌹",
+                "✨ Setiap detik bersamamu adalah keajaiban ✨",
+                "💖 You're my everything, my universe 💖",
+                "🌸 Cinta kita abadi selamanya 🌸",
+                "🌟 I LOVE YOU lebih dari kata-kata 🌟",
+                "💗 You make my world colorful 💗",
+                "🌙 Purnama pun iri dengan senyummu 🌙"
+            ];
+            
+            let msgIndex = 0;
+            
+            // Fungsi membuat efek kembang api kecil / sparkles di sekitar kursor atau random
+            function createSparkles(x, y, count = 20) {
+                for (let i = 0; i < count; i++) {
+                    const spark = document.createElement('div');
+                    spark.classList.add('spark');
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = Math.random() * 40 + 10;
+                    const tx = (Math.cos(angle) * distance) + (x || window.innerWidth/2);
+                    const ty = (Math.sin(angle) * distance) + (y || window.innerHeight/2);
+                    spark.style.left = tx + 'px';
+                    spark.style.top = ty + 'px';
+                    spark.style.position = 'fixed';
+                    spark.style.width = Math.random() * 6 + 4 + 'px';
+                    spark.style.height = spark.style.width;
+                    spark.style.background = `radial-gradient(circle, #ffb3c6, #ff3366)`;
+                    document.body.appendChild(spark);
+                    setTimeout(() => spark.remove(), 800);
+                }
+            }
+            
+            // Efek ketika tombol diklik atau container diklik
+            function doMagicExplosion(event) {
+                // ambil posisi klik
+                let clientX, clientY;
+                if (event && event.clientX) {
+                    clientX = event.clientX;
+                    clientY = event.clientY;
+                } else {
+                    clientX = window.innerWidth / 2;
+                    clientY = window.innerHeight / 2;
+                }
+                createSparkles(clientX, clientY, 35);
+                
+                // ganti pesan sub message dengan animasi
+                msgIndex = (msgIndex + 1) % romanticMessages.length;
+                subMsg.style.transform = 'scale(0.9)';
+                subMsg.style.opacity = '0.7';
+                setTimeout(() => {
+                    subMsg.innerText = romanticMessages[msgIndex];
+                    subMsg.style.transform = 'scale(1)';
+                    subMsg.style.opacity = '1';
+                }, 100);
+                
+                // efek bounce pada hati tambahan
+                floatingHeart.style.animation = 'none';
+                floatingHeart.offsetHeight; // reflow
+                floatingHeart.style.animation = 'bounceHeart 0.5s ease-in-out 2';
+                setTimeout(() => {
+                    floatingHeart.style.animation = 'bounceHeart 1s infinite alternate';
+                }, 600);
+                
+                // Ubah warna teks I LOVE YOU sebentar dengan efek kilat
+                loveTextDiv.style.animation = 'none';
+                loveTextDiv.style.filter = 'drop-shadow(0 0 20px gold)';
+                setTimeout(() => {
+                    loveTextDiv.style.animation = 'gradientShift 4s ease infinite, floatHeart 3s ease-in-out infinite, textGlow 2s alternate infinite';
+                    loveTextDiv.style.filter = '';
+                }, 400);
+                
+                // Tambahkan floating heart random di sekitar canvas (extra)
+                for (let i = 0; i < 8; i++) {
+                    let extraHeart = document.createElement('div');
+                    extraHeart.innerHTML = '❤️';
+                    extraHeart.style.position = 'fixed';
+                    extraHeart.style.left = (clientX + (Math.random() - 0.5) * 150) + 'px';
+                    extraHeart.style.top = (clientY + (Math.random() - 0.5) * 150) + 'px';
+                    extraHeart.style.fontSize = Math.random() * 24 + 16 + 'px';
+                    extraHeart.style.opacity = '0.9';
+                    extraHeart.style.pointerEvents = 'none';
+                    extraHeart.style.zIndex = '9998';
+                    extraHeart.style.transition = 'transform 1s ease-out, opacity 1s';
+                    extraHeart.style.transform = 'scale(0.5)';
+                    document.body.appendChild(extraHeart);
+                    requestAnimationFrame(() => {
+                        extraHeart.style.transform = 'scale(1.5) rotate(20deg)';
+                        extraHeart.style.opacity = '0';
+                    });
+                    setTimeout(() => extraHeart.remove(), 1000);
+                }
+            }
+            
+            magicBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                doMagicExplosion(e);
+            });
+            
+            // Klik pada container juga memberikan efek kejutan
+            const container = document.querySelector('.love-container');
+            container.addEventListener('click', (e) => {
+                // agar tidak double jika tombol yang diklik
+                if (e.target === magicBtn) return;
+                doMagicExplosion(e);
+            });
+            
+            // efek klik pada hati floating juga
+            floatingHeart.addEventListener('click', (e) => {
+                e.stopPropagation();
+                doMagicExplosion(e);
+            });
+            
+            // ======================== ANIMASI BERKALA OTOMATIS ========================
+            // secara berkala ganti sub message setiap 8 detik biar makin hidup
+            setInterval(() => {
+                msgIndex = (msgIndex + 1) % romanticMessages.length;
+                subMsg.style.transform = 'scale(0.95)';
+                subMsg.style.transition = 'transform 0.2s';
+                setTimeout(() => {
+                    subMsg.innerText = romanticMessages[msgIndex];
+                    subMsg.style.transform = 'scale(1)';
+                }, 150);
+                // sedikit kilau partikel ekstra di tengah layar
+                createSparkles(window.innerWidth/2, window.innerHeight/2, 12);
+            }, 7500);
+            
+            // Efek floating tambahan: membuat beberapa partikel hati baru dari canvas tiap 2 detik (optional)
+            setInterval(() => {
+                if (particles.length < 200) {
+                    for (let i = 0; i < 5; i++) {
+                        particles.push(new HeartParticle());
+                    }
+                } else {
+                    // jika kelebihan, kurangi sedikit
+                    particles = particles.slice(-180);
+                }
+            }, 4000);
+            
+            // ======================== Cursor Trail Glow effect (opsional cantik) ========================
+            let trailElements = [];
+            function createTrail(e) {
+                const trail = document.createElement('div');
+                trail.innerHTML = '💖';
+                trail.style.position = 'fixed';
+                trail.style.left = e.clientX - 10 + 'px';
+                trail.style.top = e.clientY - 10 + 'px';
+                trail.style.fontSize = '18px';
+                trail.style.opacity = '0.7';
+                trail.style.pointerEvents = 'none';
+                trail.style.zIndex = '10000';
+                trail.style.transition = 'all 0.5s ease';
+                trail.style.filter = 'drop-shadow(0 0 4px hotpink)';
+                document.body.appendChild(trail);
+                trailElements.push(trail);
+                setTimeout(() => {
+                    trail.style.opacity = '0';
+                    trail.style.transform = 'scale(0.5)';
+                }, 100);
+                setTimeout(() => {
+                    if (trail && trail.remove) trail.remove();
+                    trailElements = trailElements.filter(t => t !== trail);
+                }, 600);
+            }
+            
+            let throttle = false;
+            document.addEventListener('mousemove', (e) => {
+                if (throttle) return;
+                throttle = true;
+                setTimeout(() => { throttle = false; }, 80);
+                createTrail(e);
+            });
+            
+            // ======================== efek gelombang suara? tidak tapi menambahkan animasi denyut pada latar belakang ========================
+            // membuat efek gradien dinamis pada body via overlay transparan (opsional)
+            let hue = 0;
+            function animateBackgroundHue() {
+                // ubah warna body gradient secara halus
+                const newColor1 = `hsl(${hue}, 70%, 8%)`;
+                const newColor2 = `hsl(${hue + 20}, 65%, 12%)`;
+                document.body.style.background = `linear-gradient(135deg, ${newColor1}, ${newColor2})`;
+                hue = (hue + 0.3) % 360;
+                requestAnimationFrame(animateBackgroundHue);
+            }
+            animateBackgroundHue();
+            
+            // Efek tambahan: membuat riak lingkaran saat klik (gelombang cinta)
+            document.body.addEventListener('click', (e) => {
+                const ripple = document.createElement('div');
+                ripple.style.position = 'fixed';
+                ripple.style.left = e.clientX - 30 + 'px';
+                ripple.style.top = e.clientY - 30 + 'px';
+                ripple.style.width = '60px';
+                ripple.style.height = '60px';
+                ripple.style.borderRadius = '50%';
+                ripple.style.border = '2px solid rgba(255, 80, 120, 0.8)';
+                ripple.style.pointerEvents = 'none';
+                ripple.style.zIndex = '9997';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.transition = 'transform 0.5s ease-out, opacity 0.6s';
+                ripple.style.opacity = '0.8';
+                document.body.appendChild(ripple);
+                requestAnimationFrame(() => {
+                    ripple.style.transform = 'scale(3)';
+                    ripple.style.opacity = '0';
+                });
+                setTimeout(() => ripple.remove(), 600);
+            });
+            
+            // ======================== Pesan awal yang menyentuh ========================
+            console.log("💖 I LOVE YOU - Special Delivery 💖");
+            
+            // Efek kembang api awal saat load
+            setTimeout(() => {
+                createSparkles(window.innerWidth/2, window.innerHeight/2, 50);
+                for(let i=0;i<3;i++) {
+                    setTimeout(() => {
+                        createSparkles(window.innerWidth * Math.random(), window.innerHeight * Math.random(), 20);
+                    }, i * 300);
+                }
+            }, 500);
+        })();
+    </script>
+</body>
+</html>
